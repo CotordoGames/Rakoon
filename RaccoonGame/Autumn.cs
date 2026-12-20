@@ -91,11 +91,11 @@ public class Autumn : GameObject
         DebugColor = Color.Blue;
 
         //branch; if yuri mode is true, then the player plays as cubon
-        if (EngineInit.Config.YuriMode)
+        if (Engine.Config.YuriMode)
         {
             if (!TextureLoaded)
             {
-                texture = Raylib.LoadTexture("assets/sprites/player/cubon.png");
+                texture = AssetManager.Texture("sprites/player/cubon.png");
                 TextureLoaded = true;
             }
 
@@ -103,6 +103,7 @@ public class Autumn : GameObject
             Size = new Vector2(16, 24);
             ColliderSize = new Vector2(10, 14);
             ColliderOffset = new Vector2(2, 10);
+            //BuildPoints(1, 3);
 
             //set the graphic to the texture
             Graphic = new AnimatedSprite2D(texture, 16, 24);
@@ -113,7 +114,7 @@ public class Autumn : GameObject
         {
             if (!TextureLoaded)
             {
-                texture = Raylib.LoadTexture("assets/sprites/player/autumn.png");
+                texture = AssetManager.Texture("sprites/player/autumn.png");
                 TextureLoaded = true;
             }
 
@@ -121,6 +122,7 @@ public class Autumn : GameObject
             Size = new Vector2(16, 16);
             ColliderSize = new Vector2(8, 12);
             ColliderOffset = new Vector2(4, 4);
+            //BuildPoints(1, 3);
 
             //set the graphic to the texture
             Graphic = new AnimatedSprite2D(texture, 16, 16);
@@ -140,8 +142,6 @@ public class Autumn : GameObject
 
         state = PlayerState.idle;
 
-        DialogueManager.TriggerNotice("notice: this build is a test, dont judge it.", height: 16, true);
-
     }
 
     public override void Update(float dt)
@@ -156,8 +156,8 @@ public class Autumn : GameObject
         }
 
         //update the current direction each frame
-        float directionX = Raylib.IsKeyDown(EngineInit.Config.Right) - Raylib.IsKeyDown(EngineInit.Config.Left);
-        float directionY = Raylib.IsKeyDown(EngineInit.Config.Down) - Raylib.IsKeyDown(EngineInit.Config.Up);
+        float directionX = Raylib.IsKeyDown(Engine.Config.Right) - Raylib.IsKeyDown(Engine.Config.Left);
+        float directionY = Raylib.IsKeyDown(Engine.Config.Down) - Raylib.IsKeyDown(Engine.Config.Up);
 
         //update the wall jump lock timer
         if (wallJumpLockTimer > 0f) wallJumpLockTimer -= dt;
@@ -174,11 +174,11 @@ public class Autumn : GameObject
 
             //update coyote time and jump buffer
             coyoteTimer = IsGrounded ? CoyoteTime : coyoteTimer - dt;
-        jumpBufferTimer = Raylib.IsKeyPressed(EngineInit.Config.Jump) ? JumpBufferTime : jumpBufferTimer - dt;
+        jumpBufferTimer = Raylib.IsKeyPressed(Engine.Config.Jump) ? JumpBufferTime : jumpBufferTimer - dt;
 
 
         //cut velocity for when the player releases the jump key
-        if(Raylib.IsKeyReleased(EngineInit.Config.Jump) && Velocity.Y < 0f)
+        if(Raylib.IsKeyReleased(Engine.Config.Jump) && Velocity.Y < 0f)
         {
             Velocity.Y /= JumpCutoff;
         }
@@ -193,11 +193,11 @@ public class Autumn : GameObject
             if(LastAirVelocity >= 8)
             {
                 Program.camera.TriggerCameraShake(2.5f, 50, 0.2f);
-                Program.audio.PlayOneShot("landhard");
+                Engine.Audio.PlayOneShot("landhard");
             }
             else
             {
-                Program.audio.PlayOneShot("land");
+                Engine.Audio.PlayOneShot("land");
             }
         }
 
@@ -206,14 +206,14 @@ public class Autumn : GameObject
 
         bool onLadder = false;
 
-        if (Raylib.IsKeyPressed(EngineInit.Config.Hurt))
+        if (Raylib.IsKeyPressed(Engine.Config.Hurt))
         {
             health?.TakeDamage(4);
         }
 
-        var LadderInstance = CurrentlyColliding.OfType<Ladder>().FirstOrDefault();
+        var LadderInstance = CurrentlyColliding!.OfType<Ladder>().FirstOrDefault();
 
-        if (CurrentlyColliding.OfType<Ladder>().Any() && Raylib.IsKeyDown(EngineInit.Config.Up))
+        if (CurrentlyColliding!.OfType<Ladder>().Any() && Raylib.IsKeyDown(Engine.Config.Up))
         {
             onLadder = true;
         }
@@ -221,11 +221,11 @@ public class Autumn : GameObject
         //update the current state to change how the players values get update this frame
         DetermineState(directionX, onLadder);
 
-        if(GroundObject is Spring spring && state != PlayerState.dash)
+        foreach(Spring spring in CurrentlyColliding!.OfType<Spring>())
         {
-            Program.audio.PlayOneShot("spring");
-            spring.anim.Play("bounce");
-            if (Raylib.IsKeyDown(EngineInit.Config.Jump))
+            Engine.Audio.PlayOneShot("spring");
+            spring.anim!.Play("bounce");
+            if (Raylib.IsKeyDown(Engine.Config.Jump))
             {
                 Velocity.Y = -spring.BounceHeight * 1.25f;
             }
@@ -235,21 +235,31 @@ public class Autumn : GameObject
             }
         }
 
-        if(WallLeftObject is Enemy eL || WallRightObject is Enemy eR)
-        {
+        //if(GroundObject is Spring spring && state != PlayerState.dash)
+        //{
+        //    Program.audio.PlayOneShot("spring");
+        //    spring.anim.Play("bounce");
+        //    if (Raylib.IsKeyDown(EngineInit.Config.Jump))
+        //    {
+        //        Velocity.Y = -spring.BounceHeight * 1.25f;
+        //    }
+        //    else
+        //    {
+        //        Velocity.Y = -spring.BounceHeight;
+        //    }
+        //}
 
-            if(state == PlayerState.dash)
+        foreach(Enemy enem in CurrentlyColliding!.OfType<Enemy>())
+        {
+            if (state == PlayerState.dash)
             {
-                if (state == PlayerState.dash)
-                {
-                    //if (eL.DamageCoolDownTimer <= 0) eL.health.TakeDamage(5);
-                }
-                else if (hurtCooldownTimer <= 0)
-                {
-                    health?.TakeDamage(4);
-                    //Velocity = new Vector2(eL.direction * eL.knockback, -4);
-                    hurtCooldownTimer = HurtCooldown;
-                }
+                if (enem.DamageCoolDownTimer <= 0) enem.health.TakeDamage(5);
+            }
+            else if (hurtCooldownTimer <= 0)
+            {
+                health?.TakeDamage(4);
+                Velocity = new Vector2(enem.direction * enem.knockback, -4);
+                hurtCooldownTimer = HurtCooldown;
             }
         }
 
@@ -278,7 +288,7 @@ public class Autumn : GameObject
                 Velocity.X = DashSpeed * (Graphic!.FlipX ? -1 : 1);
                 Velocity.Y = 0;
 
-                if (Raylib.IsKeyPressed(EngineInit.Config.Jump) && isDashing){
+                if (Raylib.IsKeyPressed(Engine.Config.Jump) && isDashing){
                     isDashing = !isDashing;
                     DashTimer = DashCoolDown;
                 }
@@ -291,7 +301,7 @@ public class Autumn : GameObject
                 break;
 
             case PlayerState.climb:
-                float vertical = (Raylib.IsKeyDown(EngineInit.Config.Down) ? 1 : 0) - (Raylib.IsKeyDown(EngineInit.Config.Up) ? 1 : 0);
+                float vertical = (Raylib.IsKeyDown(Engine.Config.Down) ? 1 : 0) - (Raylib.IsKeyDown(Engine.Config.Up) ? 1 : 0);
                 Velocity.Y = vertical * ClimbSpeed;
                 Velocity.X = 0;
                 break;
@@ -312,7 +322,7 @@ public class Autumn : GameObject
 
     void DetermineState(float Direction, bool onLadder)
     {
-        if(onLadder && (Raylib.IsKeyDown(EngineInit.Config.Up) || Raylib.IsKeyDown(EngineInit.Config.Down)))
+        if(onLadder && (Raylib.IsKeyDown(Engine.Config.Up) || Raylib.IsKeyDown(Engine.Config.Down)))
         {
             state = PlayerState.climb;
             wallSliding = false;
@@ -364,7 +374,7 @@ public class Autumn : GameObject
             Velocity.Y = -WallJumpForce.Y;
             wallJumpLockTimer = WallJumpLockDuration;
             jumpBufferTimer = 0f;
-            Program.audio.PlayOneShot("jump");
+            Engine.Audio.PlayOneShot("jump");
             return;
         }
 
@@ -373,25 +383,25 @@ public class Autumn : GameObject
             Velocity.Y = -JumpForce;
             coyoteTimer = 0f;
             jumpBufferTimer = 0f;
-            Program.audio.PlayOneShot("jump");
+            Engine.Audio.PlayOneShot("jump");
         }
         else if(CurrentJumps > 0)
         {
             Velocity.Y = -AirJumpForce;
             CurrentJumps--;
             jumpBufferTimer = 0f;
-            Program.audio.PlayOneShot("jump");
+            Engine.Audio.PlayOneShot("jump");
         }
     }
 
     void TryStartDash(float direction)
     {
-        if (!Raylib.IsKeyPressed(EngineInit.Config.Dash) || isDashing || DashTimer > 0f) return;
+        if (!Raylib.IsKeyPressed(Engine.Config.Dash) || isDashing || DashTimer > 0f) return;
         if(Graphic is not AnimatedSprite2D anim) return;
 
         isDashing = true;
         Program.camera.TriggerCameraShake(2.0f, 50, 0.25f);
-        Program.audio.PlayOneShot("dash");
+        Engine.Audio.PlayOneShot("dash");
         anim.Play("dash");
     }
 
@@ -435,14 +445,14 @@ public class Autumn : GameObject
         isDead = true;
         deathPos = new Vector2(Program.level.SpawnPoint.X - Program.player.Size.X / 2, Program.level.SpawnPoint.Y - Program.player.Size.Y / 2);
         deathVel = Vector2.Zero;
-        Program.audio.PlayOneShot("death");
+        Engine.Audio.PlayOneShot("death");
         health?.FullHeal();
     }
 
     public void HandleTakeDamage()
     {
         Program.camera.TriggerCameraShake(2.5f, 50, 0.36f);
-        Program.audio.PlayOneShot("hurt");
+        Engine.Audio.PlayOneShot("hurt");
     }
 
     //a math helper function to allow smooth acceleration

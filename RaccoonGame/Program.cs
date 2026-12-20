@@ -1,40 +1,27 @@
-﻿using System;
+﻿using Raylib_cs;
 using System.Numerics;
-using Raylib_cs;
-using System.Linq;
-using System.Collections.Generic;
-using System.IO;
+using System.Diagnostics;
 
-
+public enum GameState { Intro, Title, Playing } //for stuff like the title screen
 class Program
 {
-    public static AudioManager audio = null!;
-    public static Font Rakoon;
-    public static VirtualScreen screen = null!;
-    public static int ScreenWidth => screen.Width;
-    public static int ScreenHeight => screen.Height;
+    public static string StartingLevel = "MoveGym";
 
     public static Autumn player = new Autumn();
-    public static Level level = null!;
-    public static bool Debug = false;
-    public static bool DebugOverlay = false;
-    public static bool DebugText = false;
-    public static bool DebugCameraZones = false;
-    public static bool DrawLayerOne = true;
-    public static bool DrawLayerTwo = true;
-    public static bool DrawObjects = true;
-    public static bool DrawBackground = true;
+    public static Level level => Engine.Level;
     public static long gcBefore;
-    public static System.Diagnostics.Stopwatch sw;
+    public static Stopwatch sw = new();
 
-    static Tileset tileset = null!;
-    static List<Texture2D> bgTextures = new List<Texture2D>();
-    public static GameCamera camera = null!;
+    public static GameState state = GameState.Intro; //oooooooo new shiiiiiiiiiiiit
+    public static bool QuitRequested = false;
+    static IntroSequence intro = null!;
+    static TitleScreen title = null!;
+
+    public static GameCamera camera => Engine.Camera;
 
     //player health bar
-    public static HealthBar PlayerHealthBar = new HealthBar(Autumn.health);
+    public static HealthBar PlayerHealthBar = new HealthBar(Autumn.health!);
 
-    const float FadeSpeed = 5f;
 
 
 
@@ -42,8 +29,8 @@ class Program
     {
 
         // ---------- ENGINE INITIALIZATION ---------- //
-        EngineInit.Initialize(
-            windowTitle: "Autumn the Rakoon -- intro",
+        Engine.Initialize(
+            windowTitle: "Autumn the Rakoon",
             windowWidth: 1280, windowHeight: 720,
             virtualWidth: 270, virtualHeight: 180,
             banksFolderPath: "assets/banks/Desktop",
@@ -51,117 +38,121 @@ class Program
             portraitAtlasPath: "assets/sprites/portraits.png"
             );
 
+        Engine.Player = player;
+        camera.SetTarget( player );
 
+        //create the gameobjects
+        ObjectRegistry.Register("door", () => new Door());
+        ObjectRegistry.Register("text", () => new HUDTest());
+        ObjectRegistry.Register("npc", () => new NPC());
+        ObjectRegistry.Register("spring", () => new Spring());
+        ObjectRegistry.Register("mouser", () => new Mouser());
 
-        audio = EngineInit.Audio;
-        Rakoon = EngineInit.Rakoon;
-        screen = EngineInit.Screen;
+        //DevConsole.Register("stress", (string[] a) => ObjectManager.AddObject(new StaticSolid()));
 
+        //when a room finishes loading, player will always be playing
+        RoomLoader.RoomLoaded += lvl =>
+        {
+            Raylib.SetWindowTitle($"Autumn the Rakoon -- {lvl.Name} by {lvl.Author}");
+            state = GameState.Playing;
+        };
 
+        //dialogue shit
+        DialogueManager.Opened += () =>
+        {
+            player.state = Autumn.PlayerState.idle;
+            player.CanMove = false;
+        };
+
+        DialogueManager.Closed += () =>
+        {
+            player.CanMove = true;
+        };
 
         // ---------- GAME SPECIFIC SETUP ---------- //
-        ObjectManager.AddObject(player);
 
-        camera = new GameCamera(screen.Width, screen.Height);
+        //camera = new GameCamera(screen.Width, screen.Height); //redef error
         camera.SetTarget(player);
+        intro = new IntroSequence(
+                "assets/logos/rakoon.png",
+                "assets/logos/cotordo.png",
+                "assets/logos/fmod.png"
+            );
+        title = new TitleScreen();
 
-        if (args.Length == 0)
+        if (args.Length > 0)
         {
-            LoadRoom("assets/levels/MoveGym", spawnAtDoorId: null);
-        }
-        else
-        {
-            LoadRoom(args[0], spawnAtDoorId: null);
+            StartingLevel = args[0];
         }
 
-        camera.SetLevelBounds(level.Width, level.Height, tileset.TileSize);
+        DevConsole.Start();
 
         // ---------- MAIN LOOP ---------- //
-        while (!Raylib.WindowShouldClose())
+        while (!Raylib.WindowShouldClose() && !QuitRequested)
         {
             //get the deltatime we need
             float dt = Raylib.GetFrameTime();
 
-            //make the game fullscreen if F11 is pressed
-            if (Raylib.IsKeyPressed(KeyboardKey.F11)) Raylib.ToggleFullscreen();
+            
 
-            //toggle debug
-            if (Raylib.IsKeyPressed(KeyboardKey.F1)) Debug = !Debug;
-
-            //draw overlay?
-            if(Debug && Raylib.IsKeyPressed(KeyboardKey.F2)) DebugOverlay = !DebugOverlay;
-
-            //draw text?
-            if (Debug && Raylib.IsKeyPressed(KeyboardKey.F3)) DebugText = !DebugText;
-
-            //draw zones?
-            if (Debug && Raylib.IsKeyPressed(KeyboardKey.F4)) DebugCameraZones = !DebugCameraZones;
-
-            //draw layer 1?
-            if (Debug && Raylib.IsKeyPressed(KeyboardKey.One)) DrawLayerOne = !DrawLayerOne;
-
-            //draw layer 2?
-            if (Debug && Raylib.IsKeyPressed(KeyboardKey.Two)) DrawLayerTwo = !DrawLayerTwo;
-
-            //draw objects?
-            if (Debug && Raylib.IsKeyPressed(KeyboardKey.Three)) DrawObjects = !DrawObjects;
-
-            //draw bg?
-            if (Debug && Raylib.IsKeyPressed(KeyboardKey.Zero)) DrawBackground = !DrawBackground;
-
-            if (Raylib.IsKeyPressed(KeyboardKey.P))
+            switch (state)
             {
-                for(int i = 0; i < 2000;  i++)
-                {
-                    ObjectManager.AddObject(new StaticSolid());
-                }
+                case GameState.Intro:
+                    intro.Update(dt);
+                    if (intro.Done) { intro.Unload(); state = GameState.Title; }
+                    break;
+
+                case GameState.Title:
+                    title.Update(dt);
+                    break;
+
+                case GameState.Playing:
+                    //measure performance
+                    gcBefore = GC.CollectionCount(0);
+                    sw.Restart();
+
+                    //update all object's logic
+                    ObjectManager.UpdateWorld(dt);
+
+                    sw.Stop();
+
+                    //end
+
+                    //update the dialogue manager
+                    DialogueManager.Update(dt);
+
+                    //update camera
+                    camera.Update(dt);
+
+                    RoomLoader.UpdateTransition(dt);
+                    HandleDeath();
+
+                    //reset the player if they go under
+                    if (player.Position.Y > (level.Height * 8) + 16)
+                    {
+                        Death();
+                    }
+                    break;
             }
 
+            DevConsole.Update();
+
             //very first thing, check if the window is resized for rendering reasons
-            if (Raylib.IsWindowResized()) screen.UpdateDimensions();
+            if (Raylib.IsWindowResized()) Engine.Screen.UpdateDimensions();
 
-            EngineInit.Update();
+            Engine.Update();
 
-            //object block
-
-            //measure performance
-            gcBefore = GC.CollectionCount(0);
-            sw = System.Diagnostics.Stopwatch.StartNew();
-
-            //update all object's logic
-            ObjectManager.UpdateWorld(dt);
-
-            sw.Stop();
-
-            //end
-
-            //update the dialogue manager
-            DialogueManager.Update(dt);
-
-            //update camera
-            camera.Update(dt);
-
-            HandleRoomTransition();
-            HandleDeath();
+            
 
             Draw();
 
-            var mousePos = screen.GetMousePosition();
-
-            //set the visible rectangle
-            Rectangle currentCameraView = camera.GetViewRect();
-
-            //reset the player if they go under
-            if(player.Position.Y > (level.Height * 8) + 16)
-            {
-                Death();
-            }
+            
 
         }
 
         // ---------- SHUTDOWN ---------- //
-        EngineInit.SaveConfig();
-        EngineInit.ShutDown();
+        Engine.SaveConfig();
+        Engine.ShutDown();
     }
 
     static void Draw()
@@ -177,41 +168,46 @@ class Program
         used for most world space items.
         */
 
-        Raylib.BeginTextureMode(screen.Target);
+        Raylib.BeginTextureMode(Engine.Screen.Target);
 
         Raylib.ClearBackground(new Color(0x00, 0x00, 0x00, 0xFF));
 
-        BackgroundRenderer.Draw(level, bgTextures, currentCameraView, ScreenWidth, ScreenHeight);
-
-        Raylib.BeginMode2D(camera.RaylibCamera);
-
-        //draw layer 1, the decor ish layer
-        LevelRenderer.DrawLayer(level, level.Layer1, tileset, currentCameraView);
-
-        //draw all of the objects
-        ObjectManager.DrawWorld(currentCameraView);
-
-        //draw layer 2
-        LevelRenderer.DrawLayer(level, level.Layer2, tileset, currentCameraView);
-
-        //draw collisions if we must
-        //if (Debug)
-        //{
-        //    ObjectManager.DrawDebugWorld(currentCameraView);
-        //}
-
-        Raylib.EndMode2D();
-
-        //draw the players health
-        PlayerHealthBar.Draw(new Vector2(8, 8), new Vector2(48, 8), Color.White);
-
-        //draw the text box
-        DialogueManager.Draw();
-
-        //draw the LM fade effect if we must
-        if(LevelManager.Fade > 0f)
+        if (state == GameState.Intro) intro.Draw();
+        else if (state == GameState.Title) title.Draw();
+        else
         {
-            Raylib.DrawRectangle(0, 0, screen.Width, screen.Height, new Color((byte)0, (byte)0, (byte)0, (byte)(LevelManager.Fade * 255)));
+            BackgroundRenderer.Draw(level, RoomLoader.Backgrounds, currentCameraView, Engine.Screen.Width, Engine.Screen.Height);
+
+            Raylib.BeginMode2D(camera.RaylibCamera);
+
+            //draw layer 1, the decor ish layer
+            LevelRenderer.DrawLayer(level, level.Layer1, RoomLoader.Tileset, currentCameraView);
+
+            //draw all of the objects
+            ObjectManager.DrawWorld(currentCameraView);
+
+            //draw layer 2
+            LevelRenderer.DrawLayer(level, level.Layer2, RoomLoader.Tileset, currentCameraView);
+
+            //draw collisions if we must
+            //if (Debug)
+            //{
+            //    ObjectManager.DrawDebugWorld(currentCameraView);
+            //}
+
+            Raylib.EndMode2D();
+
+            //draw the players health
+            PlayerHealthBar.Draw(new Vector2(8, 8), new Vector2(48, 8), Color.White);
+
+            //draw the text box
+            DialogueManager.Draw();
+
+            //draw the LM fade effect if we must
+            if (LevelManager.Fade > 0f)
+            {
+                Raylib.DrawRectangle(0, 0, Engine.Screen.Width, Engine.Screen.Height, new Color((byte)0, (byte)0, (byte)0, (byte)(LevelManager.Fade * 255)));
+            }
         }
 
         Raylib.EndTextureMode();
@@ -228,17 +224,17 @@ class Program
         Raylib.BeginDrawing();
         Raylib.ClearBackground(Color.Black);
 
-        Raylib.DrawTexturePro(screen.Target.Texture, screen.SourceRect, screen.DestRect, Vector2.Zero, 0.0f, Color.White);
+        Raylib.DrawTexturePro(Engine.Screen.Target.Texture, Engine.Screen.SourceRect, Engine.Screen.DestRect, Vector2.Zero, 0.0f, Color.White);
 
-        if (Debug)
+        if (DebugFlags.Enabled && state == GameState.Playing)
         {
-            float scale = screen.DestRect.Width / screen.Width;
+            float scale = Engine.Screen.DestRect.Width / Engine.Screen.Width;
 
             Camera2D dbgCam = camera.RaylibCamera;
             dbgCam.Zoom *= scale;
-            dbgCam.Offset = new Vector2(screen.DestRect.X, screen.DestRect.Y) + dbgCam.Offset * scale;
+            dbgCam.Offset = new Vector2(Engine.Screen.DestRect.X, Engine.Screen.DestRect.Y) + dbgCam.Offset * scale;
 
-            Raylib.BeginScissorMode((int)screen.DestRect.X, (int)screen.DestRect.Y, (int)screen.DestRect.Width, (int)screen.DestRect.Height);
+            Raylib.BeginScissorMode((int)Engine.Screen.DestRect.X, (int)Engine.Screen.DestRect.Y, (int)Engine.Screen.DestRect.Width, (int)Engine.Screen.DestRect.Height);
 
             Raylib.BeginMode2D(dbgCam);
             ObjectManager.DrawDebugWorld(currentCameraView, 2.0f / dbgCam.Zoom);
@@ -247,12 +243,40 @@ class Program
             Raylib.EndScissorMode();
         }
 
-        if (Debug && DebugOverlay)
+        if (DebugFlags.Enabled && DebugFlags.Overlay)
         {
-            Raylib.DrawRectangle((int)screen.DestRect.X, (int)screen.DestRect.Y, (int)screen.DestRect.Width / 6, (int)screen.DestRect.Height, new Color(0, 0, 0, 140));
-            Raylib.DrawTextEx(ObjectManager.DebugFont, Raylib.GetFPS().ToString(), new Vector2((int)screen.DestRect.X, (int)screen.DestRect.Y), Raylib.GetScreenHeight() / 45, 0, new Color(0, 255, 0, 255));
-            Raylib.DrawTextEx(ObjectManager.DebugFont, $"Player Velocity:\nX: {player.Velocity.X}\nY: {player.Velocity.Y}", new Vector2((int)screen.DestRect.X, (int)screen.DestRect.Y + Raylib.GetScreenHeight() / 45), Raylib.GetScreenHeight() / 45, 0, new Color(0, 255, 0, 255));
-            Raylib.DrawTextEx(ObjectManager.DebugFont, $"Object Count: \n{ObjectManager.AllObjects.Count}\n{player.DashTimer}\nHurt Cooldown: {player.hurtCooldownTimer}\nObject Time:\n{sw.Elapsed.TotalMilliseconds}\nGC collection count:\n{GC.CollectionCount(0) - gcBefore}", new Vector2((int)screen.DestRect.X, (int)screen.DestRect.Y + (Raylib.GetScreenHeight() / 45) * 4), Raylib.GetScreenHeight() / 45, 0, new Color(0, 255, 0, 255));
+            Raylib.DrawRectangle((int)Engine.Screen.DestRect.X, 
+                (int)Engine.Screen.DestRect.Y, 
+                (int)Engine.Screen.DestRect.Width / 6, 
+                (int)Engine.Screen.DestRect.Height, 
+                new Color(0, 0, 0, 140));
+
+            Raylib.DrawTextEx(ObjectManager.DebugFont, 
+                Raylib.GetFPS().ToString(), 
+                new Vector2((int)Engine.Screen.DestRect.X, (int)Engine.Screen.DestRect.Y), 
+                    Raylib.GetScreenHeight() / 45, 0, 
+                    new Color(0, 255, 0, 255));
+
+            Raylib.DrawTextEx(ObjectManager.DebugFont, 
+                $"Player Velocity:\n" +
+                $"X: {player.Velocity.X}\n" +
+                $"Y: {player.Velocity.Y}", 
+                new Vector2((int)Engine.Screen.DestRect.X, (int)Engine.Screen.DestRect.Y + Raylib.GetScreenHeight() / 45),
+                    Raylib.GetScreenHeight() / 45, 0, new Color(0, 255, 0, 255));
+
+            Raylib.DrawTextEx(ObjectManager.DebugFont, 
+                $"Object Count: \n" +
+                $"{ObjectManager.AllObjects.Count}\n" +
+                $"{player.DashTimer}\n" +
+                $"Hurt Cooldown: {player.hurtCooldownTimer}\n" +
+                $"Object Time:\n" +
+                $"{sw!.Elapsed.TotalMilliseconds}\n" +
+                $"GC collection count:\n" +
+                $"{GC.CollectionCount(0) - gcBefore}\n" +
+                $"Managed heap: {GC.GetTotalMemory(false) / 1048576f:F1} MB\n" +
+                $"Working set:  {Environment.WorkingSet / 1048576f:F1} MB", 
+                new Vector2((int)Engine.Screen.DestRect.X, (int)Engine.Screen.DestRect.Y + (Raylib.GetScreenHeight() / 45) * 4), 
+                    Raylib.GetScreenHeight() / 45, 0, new Color(0, 255, 0, 255));
 
         }
 
@@ -265,89 +289,9 @@ class Program
         player.Velocity.Y = -10;
     }
 
-    public static void LoadBackgrounds()
-    {
-        foreach(var tex in bgTextures)
-        {
-            Raylib.UnloadTexture(tex);
-        }
-
-        bgTextures.Clear();
-        foreach(var img in level.BGImages)
-        {
-            var tex = Raylib.LoadTexture(Path.Combine("assets", "backgrounds", img));
-
-            if(tex.Width == 0)
-            {
-                throw new FileNotFoundException($"Background image failed to load: {img}");
-            }
-
-            bgTextures.Add(tex);
-        }
-    }
-
-    static void LoadRoom(string folderPath, string? spawnAtDoorId)
-    {
-        //clear the world, add the player
-        ObjectManager.ClearWorld();
-        ObjectManager.AddObject(player);
-
-        level = LevelManager.LoadAndSpawn(folderPath);
-        //TODO: unload the FUCKING tilemap
-        tileset = new Tileset(Path.Combine("assets/tilesets", level.Tileset, "tm.png"), 8);
-        LoadBackgrounds();
-
-        audio.PlayBGM(level.BGMusic);
-
-        Vector2 spawnPos = level.SpawnPoint;
-        if(spawnAtDoorId != null)
-        {
-            var door = level.LevelObjects.Find(o => o is Door d && d.DoorId == spawnAtDoorId);
-            if (door != null) spawnPos = door.Position;
-        }
-        //actually set the players position
-        player.Position = new Vector2(spawnPos.X, spawnPos.Y);
-        player.Velocity = Vector2.Zero;
-        camera.Position = player.Position - new Vector2(0, (screen.Height / 2));
-        camera.PersistantOffset = Vector2.Zero;
-
-    }
-
-    static void HandleRoomTransition()
-    {
-        if (!LevelManager.Transitioning) return;
-
-        if (!LevelManager.FadingIn)
-        {
-            player.CanMove = false;
-            LevelManager.Fade += FadeSpeed * Raylib.GetFrameTime();
-
-            if (LevelManager.Fade >= 1f)
-            {
-                LoadRoom(Path.Combine("assets/levels", LevelManager.PendingRoom!), LevelManager.PendingTargetDoorId);
-                camera.SetLevelBounds(level.Width, level.Height, 8);
-                LevelManager.PendingRoom = null;
-                LevelManager.FadingIn = true;
-            }
-
-        }
-        else
-        {
-            LevelManager.Fade -= FadeSpeed * Raylib.GetFrameTime();
-
-            if (LevelManager.Fade <= 0f)
-            {
-                LevelManager.Fade = 0f;
-                LevelManager.Transitioning = false;
-                LevelManager.FadingIn = false;
-                LevelManager.CanEnterDoor = true;
-            }
-        }
-    }
-
     static void HandleDeath()
     {
-        if (player.Position.Y <= (level.Height * tileset.TileSize) + 48) return;
+        if (player.Position.Y <= (level.Height * RoomLoader.Tileset.TileSize) + 48) return;
 
         player.Position = new Vector2(level.SpawnPoint.X - player.Size.X / 2, level.SpawnPoint.Y - player.Size.Y / 2);
         player.Velocity = Vector2.Zero;

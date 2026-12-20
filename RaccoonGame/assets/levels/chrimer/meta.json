@@ -1,0 +1,26 @@
+{
+  "name": "chrimer",
+  "author": "Djalroid",
+  "version": 1,
+  "width": 320,
+  "height": 32,
+  "bgm": "deathMarch",
+  "bgImages": [
+    "bg_winter.png"
+  ],
+  "bgSpeeds": [
+    0.1
+  ],
+  "bgOffsets": [
+    {
+      "x": 0,
+      "y": -48
+    }
+  ],
+  "tileset": "christmas",
+  "spawnPoint": {
+    "x": 64,
+    "y": 208
+  },
+  "hasSpawnPoint": true
+}

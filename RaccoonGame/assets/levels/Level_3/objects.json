@@ -533,13 +533,6 @@
   },
   {
     "name": "solid_rect",
-    "x": 1504,
-    "y": 352,
-    "width": 160,
-    "height": 32
-  },
-  {
-    "name": "solid_rect",
     "x": 1632,
     "y": 384,
     "width": 32,
@@ -946,5 +939,82 @@
     "y": 0,
     "width": 424,
     "height": 16
+  },
+  {
+    "name": "solid_rect",
+    "x": 1504,
+    "y": 352,
+    "width": 160,
+    "height": 32
+  },
+  {
+    "name": "Mouser",
+    "x": 1504,
+    "y": 344,
+    "width": 8,
+    "height": 8,
+    "direction": 1,
+    "speed": 1,
+    "health": 256
+  },
+  {
+    "name": "EnemyTrigger",
+    "x": 1592,
+    "y": 320,
+    "width": 8,
+    "height": 32,
+    "FlipDirection": true,
+    "Jump": false,
+    "JumpHeight": 0
+  },
+  {
+    "name": "EnemyTrigger",
+    "x": 1376,
+    "y": 288,
+    "width": 8,
+    "height": 64,
+    "FlipDirection": true,
+    "Jump": false,
+    "JumpHeight": 0
+  },
+  {
+    "name": "Mouser",
+    "x": 960,
+    "y": 184,
+    "width": 8,
+    "height": 8,
+    "direction": 1,
+    "speed": 1,
+    "health": 256
+  },
+  {
+    "name": "EnemyTrigger",
+    "x": 736,
+    "y": 256,
+    "width": 8,
+    "height": 32,
+    "FlipDirection": true,
+    "Jump": false,
+    "JumpHeight": 0
+  },
+  {
+    "name": "EnemyTrigger",
+    "x": 1080,
+    "y": 128,
+    "width": 8,
+    "height": 64,
+    "FlipDirection": true,
+    "Jump": false,
+    "JumpHeight": 0
+  },
+  {
+    "name": "EnemyTrigger",
+    "x": 816,
+    "y": 280,
+    "width": 16,
+    "height": 8,
+    "FlipDirection": false,
+    "Jump": true,
+    "JumpHeight": 8
   }
 ]

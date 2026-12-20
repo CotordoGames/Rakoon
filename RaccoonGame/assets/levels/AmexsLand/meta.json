@@ -1,0 +1,17 @@
+{
+  "name": "AmexsLand",
+  "author": "Clover #-- (  *w*\u0027\u0027) --#",
+  "version": 1,
+  "width": 76,
+  "height": 160,
+  "bgm": "",
+  "bgImages": [],
+  "bgSpeeds": [],
+  "bgOffsets": [],
+  "tileset": "",
+  "spawnPoint": {
+    "x": 0,
+    "y": 0
+  },
+  "hasSpawnPoint": true
+}

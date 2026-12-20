@@ -4,6 +4,7 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Project Path="../RakoonEngine/RakoonEngine/RakoonEngine.csproj" />
   <Project Path="RaccoonGame/RaccoonGame.csproj">
     <Platform Solution="*|x64" Project="x64" />
     <Platform Solution="*|x86" Project="x86" />

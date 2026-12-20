@@ -21,11 +21,13 @@ public class Door : GameObject
         DrawOrder = -10;
 
         //load the texture
-        dore = Raylib.LoadTexture("assets/sprites/objects/dore.png");
+        dore = AssetManager.Texture("assets/sprites/objects/dore.png");
 
         //it shouldnt be solid; set the size to 16x16
         IsSolid = false;
         Size = new Vector2(16, 16);
+        ColliderSize = new Vector2(8, 8);
+        ColliderOffset = new Vector2(4, 8);
 
         //initialize the graphic
         Graphic = new Sprite2D(dore);
@@ -35,9 +37,9 @@ public class Door : GameObject
     {
         if (!LevelManager.CanEnterDoor) return;
 
-        foreach(var obj in CurrentlyColliding)
+        foreach(var obj in CurrentlyColliding!)
         {
-            if(obj is Autumn && Raylib.IsKeyPressed(EngineInit.Config.Up))
+            if(obj is Autumn && Raylib.IsKeyPressed(Engine.Config.Up))
             {
                 LevelManager.RequestTransition(Room, DoorId);
                 break;

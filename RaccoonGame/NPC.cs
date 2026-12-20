@@ -29,9 +29,9 @@ public class NPC : GameObject
             return;
         }
 
-        foreach(var obj in CurrentlyColliding)
+        foreach(var obj in CurrentlyColliding!)
         {
-            if(obj is Autumn && Raylib.IsKeyPressed(EngineInit.Config.Up))
+            if(obj is Autumn && Raylib.IsKeyPressed(Engine.Config.Up))
             {
                 EngineDebug.Log("talk");
                 DialogueManager.TriggerDialogue(lines, speeds, portraits, openingAnimation);
@@ -54,12 +54,12 @@ public class NPC : GameObject
 
         if(TryGetPropertyCI(json, "sprite", out var sprite))
         {
-            Graphic = new Sprite2D(Raylib.LoadTexture($"assets/sprites/NPC/{sprite.GetString()}"));
+            Graphic = new Sprite2D(AssetManager.Texture($"sprites/NPC/{sprite.GetString()}"));
         }
 
         if (TryGetPropertyCI(json, "flipX", out var flipX))
         {
-            Graphic.FlipX = flipX.GetBoolean();
+            Graphic!.FlipX = flipX.GetBoolean();
         }
 
         if(TryGetPropertyCI(json, "speeds", out var s))

@@ -25,7 +25,7 @@ public class Spring : GameObject
 
         if (!TextureLoaded)
         {
-            texture = Raylib.LoadTexture("assets/sprites/objects/spring.png");
+            texture = AssetManager.Texture("sprites/objects/spring.png");
             TextureLoaded = true;
         } 
 
@@ -42,10 +42,11 @@ public class Spring : GameObject
 
     public override void Update(float deltaTime)
     {
-        foreach (var obj in CurrentlyColliding)
+        foreach (var obj in CurrentlyColliding!)
         {
             if(obj is Autumn)
             {
+                if(obj.IsGrounded || obj.IsTouchingWallLeft || obj.IsTouchingWallRight) continue;
                 anim?.Play("bounce", false);
             }
         }

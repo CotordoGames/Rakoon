@@ -12,18 +12,26 @@
 		<PublishTrimmed>true</PublishTrimmed>
 		<PublishSingleFile>true</PublishSingleFile>
         <PublishAot>false</PublishAot>
+		<EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+		<IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+		<ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+		<TieredPGO>false</TieredPGO>
 
         <PlatformTarget>AnyCPU</PlatformTarget>
 
-        <Platforms>AnyCPU;x86</Platforms>
+        <Platforms>AnyCPU</Platforms>
     </PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\RakoonEngine\RakoonEngine\RakoonEngine.csproj" />
+	</ItemGroup>
 
 	<PropertyGroup Condition="'$(Configuration)' == 'Debug'">
 		<OutputType>Exe</OutputType>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
-		<OutputType>Exe</OutputType>
+		<OutputType>WinExe</OutputType>
 	</PropertyGroup>
 
     <!-- Select a default RID based on the operating system.
@@ -39,10 +47,6 @@
     <PropertyGroup>
         <NativeLibDirectory>$(MSBuildProjectDirectory)/NativeLibs/$(RuntimeIdentifier)</NativeLibDirectory>
     </PropertyGroup>
-
-    <ItemGroup>
-        <PackageReference Include="Raylib-cs" Version="8.1.0" />
-    </ItemGroup>
 
     <!-- Copy all native files from NativeLibs/<runtime identifier>/ -->
     <ItemGroup>
