@@ -141,7 +141,7 @@ public class Autumn : GameObject
         anim.Play("idle");
 
         state = PlayerState.idle;
-
+        //test
     }
 
     public override void Update(float dt)
