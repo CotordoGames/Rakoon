@@ -62,7 +62,6 @@ public class Spring : GameObject
         if(TryGetPropertyCI(json, "BounceHeight", out var bh))
         {
             BounceHeight = bh.GetSingle();
-            EngineDebug.Log(bh.GetSingle().ToString());
         }
     }
 }

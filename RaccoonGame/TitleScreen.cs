@@ -8,6 +8,7 @@ public class TitleScreen
 {
     MenuDrawable menu;
     Texture2D logo;
+    Texture2D backGround;
     AnimatedSprite2D player;
 
     public TitleScreen() {
@@ -18,37 +19,14 @@ public class TitleScreen
                 RoomLoader.Load($"assets/levels/{Program.StartingLevel}");
             }),
             new MenuButton("Quit", () => Program.QuitRequested = true),
-        }, spacing: 14, xStep: 0);
+        }, spacing: 14, xStep: 0, outline: true, outlineColor: new Color(25, 16, 35));
 
         Engine.Audio.PlayBGM("charred_maple_bark");
         logo = Raylib.LoadTexture("assets/logos/title.png");
+        backGround = Raylib.LoadTexture("assets/logos/bg_title.png");
         player = new AnimatedSprite2D(Raylib.LoadTexture("assets/sprites/player/autumn.png"), 16, 16);
-        player.AddAnimation("run", [0, 5], 0.25f, loop: true);
+        player.AddAnimation("run", [0], 0.25f, loop: true);
         player.Play("run", true);
-
-        //DialogueManager.TriggerDialogue(
-        //    [
-        //    "NOTICE: THIS IS A BUILD FOR PLAYTESTERS, SO IMPORTANT KEYBINDS COMING UP:",
-        //    "Arrow Keys: Move",
-        //    "Z: Jump",
-        //    "X: Dash",
-        //    "C: Hurt (for testing)",
-        //    "P stands for pain. press it to spawn 2000 objects to test performance(engine should be able to handle about 100, 000 objects at 200fps)",
-        //    "F1: toggle debug mode(and colliders automatically)",
-        //    "F2: toggle debug overlay",
-        //    "F3: toggle object labels",
-        //    "F4: toggle camera zone triggers",
-        //    "1: draw tile layer 1 toggle",
-        //    "2: draw tile layer 2 toggle",
-        //    "3: draw object layer toggle",
-        //    "0: draw bg toggle"
-        //    ],
-        //    [0.01f, 0.01f, 0.01f, 0.01f, 0.01f, 0.01f, 0.01f, 0.01f, 0.01f, 0.01f, 0.01f, 0.01f, 0.01f, 0.01f],
-        //    [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], //should mean no portrait
-        //    false,
-        //    56,
-        //    DialogueBoxType.DynamicNotice
-        //    );
 
     }
 
@@ -69,13 +47,15 @@ public class TitleScreen
 
         Vector2 playerpos = new Vector2(
                 (Engine.Screen.Width - player.FrameWidth) / 2,
-                ((Engine.Screen.Height - player.FrameHeight) / 2) * 1.5f
+                128
             );
 
-        Raylib.DrawTextureV(logo, logopos, Color.White);
+        Raylib.DrawTexture(backGround, 0, 0, Color.White);
+
+        Raylib.DrawTextureV(logo, new Vector2(0, 0), Color.White);
 
         player.Draw(playerpos, new Vector2(16, 16), Color.White);
 
-        menu.Draw(new Vector2(90, 100), Vector2.Zero, new Color(200, 219, 223));
+        menu.Draw(new Vector2(16, 96), Vector2.Zero, Color.White);
     }
 }
