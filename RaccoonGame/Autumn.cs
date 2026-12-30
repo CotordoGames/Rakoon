@@ -16,7 +16,10 @@ public class Autumn : GameObject
     public float LastAirVelocity = 0f;
 
     //air movement values-- no speed needed now
-    public const float AirAcceleration = 5f;
+    public const float AirAcceleration = 5.5f;
+    public const float AirTurnAcceleration = 9f;
+    public const float AirFriction = 0.75f;
+    public const float AirDrag = 1f;
     public const float MaxAirSpeed = 3.25f;
 
     //general movement values
@@ -380,8 +383,23 @@ public class Autumn : GameObject
 
     void AirMove(float direction, float dt)
     {
+        //old
+        //if (wallJumpLockTimer > 0f && direction == lastWallDir) return;
+        //if (direction != 0) Velocity.X = MoveToward(Velocity.X, direction * MaxAirSpeed, AirAcceleration * dt);
+
         if (wallJumpLockTimer > 0f && direction == lastWallDir) return;
-        if (direction != 0) Velocity.X = MoveToward(Velocity.X, direction * MaxAirSpeed, AirAcceleration * dt);
+
+        if (direction == 0)
+        {
+            Velocity.X = MoveToward(Velocity.X, 0f, AirFriction * dt);
+            return;
+        }
+
+        bool turning = direction * Velocity.X < 0f;
+        bool overMax = !turning && MathF.Abs(Velocity.X) > MaxAirSpeed;
+        float rate = turning ? AirTurnAcceleration : overMax ? AirDrag : AirAcceleration;
+
+        Velocity.X = MoveToward(Velocity.X, direction * MaxAirSpeed, rate * dt);
     }
 
     void ApplyGravity(float dt)
@@ -507,6 +525,9 @@ public class Autumn : GameObject
         }
         return current + MathF.Sign(target - current) * maxDelta;
     }
+
+    static float Approach(float value, float target, float step) =>
+        value < target ? MathF.Min(value + step, target) : MathF.Max(value - step, target);
 
     void UpdateSquashStretch(float dt)
     {
