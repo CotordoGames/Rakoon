@@ -37,8 +37,8 @@ public class Autumn : GameObject
     public float DashTimer = DashCoolDown;
 
     //wall jump
-    public const float WallSlideMaxSpeed = 1.0f;
-    const float WallSlideDecel = 40f;
+    public const float WallSlideMaxSpeed = 0.5f;
+    const float WallSlideDecel = 32f;
     public Vector2 WallJumpForce = new Vector2(3.0f, 5.0f);
     public const float WallJumpLockDuration = 0.15f;
     float wallJumpLockTimer = 0f;
@@ -234,6 +234,7 @@ public class Autumn : GameObject
 
         foreach(Spring spring in CurrentlyColliding!.OfType<Spring>())
         {
+            if (state == PlayerState.dash) { state = PlayerState.idle;  return; }
             Engine.Audio.PlayOneShot("spring");
             spring.anim!.Play("bounce");
             if (Raylib.IsKeyDown(Engine.Config.Jump))
@@ -307,7 +308,14 @@ public class Autumn : GameObject
 
             case PlayerState.wallSlide:
                 Velocity.X = 0;
-                Velocity.Y = MoveToward(Velocity.Y, WallSlideMaxSpeed, WallSlideDecel * dt);
+                if (Raylib.IsKeyDown(Engine.Config.Run))
+                {
+                    Velocity.Y = MoveToward(Velocity.Y, 0.02505125f, WallSlideDecel * dt);
+                }
+                else
+                {
+                    Velocity.Y = MoveToward(Velocity.Y, WallSlideMaxSpeed, WallSlideDecel * dt);
+                }
                 CurrentJumps = Jumps;
                 break;
 
