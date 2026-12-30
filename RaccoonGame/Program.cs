@@ -240,6 +240,13 @@ class Program
         if(state == GameState.Paused)
         {
             Raylib.DrawRectangle(0, 0, Engine.Screen.Width, Engine.Screen.Height, new Color(0, 0, 0, 128));
+
+            //outline for "paused"
+            Raylib.DrawTextEx(Engine.Rakoon, "Paused", new Vector2((Engine.Screen.Width / 2) - (Raylib.MeasureTextEx(Engine.Rakoon, "Paused", 10f, 0f).X / 2) - 1, 8), 10f, 0f, new Color(25, 16, 36));
+            Raylib.DrawTextEx(Engine.Rakoon, "Paused", new Vector2((Engine.Screen.Width / 2) - (Raylib.MeasureTextEx(Engine.Rakoon, "Paused", 10f, 0f).X / 2) + 1, 8), 10f, 0f, new Color(25, 16, 36));
+            Raylib.DrawTextEx(Engine.Rakoon, "Paused", new Vector2((Engine.Screen.Width / 2) - (Raylib.MeasureTextEx(Engine.Rakoon, "Paused", 10f, 0f).X / 2), 9), 10f, 0f, new Color(25, 16, 36));
+            Raylib.DrawTextEx(Engine.Rakoon, "Paused", new Vector2((Engine.Screen.Width / 2) - (Raylib.MeasureTextEx(Engine.Rakoon, "Paused", 10f, 0f).X / 2), 7), 10f, 0f, new Color(25, 16, 36));
+
             Raylib.DrawTextEx(Engine.Rakoon, "Paused", new Vector2((Engine.Screen.Width / 2) - (Raylib.MeasureTextEx(Engine.Rakoon, "Paused", 10f, 0f).X / 2), 8), 10f, 0f, Color.White);
             pauseMenu.Draw(new Vector2(110, 80), Vector2.Zero, Color.White);
         }

@@ -17,7 +17,7 @@ public class Autumn : GameObject
 
     //air movement values-- no speed needed now
     public const float AirAcceleration = 5f;
-    public const float MaxAirSpeed = 3.0f;
+    public const float MaxAirSpeed = 3.25f;
 
     //general movement values
     public const float JumpForce = 5.0f;
@@ -37,7 +37,8 @@ public class Autumn : GameObject
     public float DashTimer = DashCoolDown;
 
     //wall jump
-    public const float WallSlideMaxSpeed = 1.36f;
+    public const float WallSlideMaxSpeed = 1.0f;
+    const float WallSlideDecel = 40f;
     public Vector2 WallJumpForce = new Vector2(3.0f, 5.0f);
     public const float WallJumpLockDuration = 0.15f;
     float wallJumpLockTimer = 0f;
@@ -57,6 +58,9 @@ public class Autumn : GameObject
     float jumpBufferTimer = 0f;
     float squashTimer = 0f;
     public float hurtCooldownTimer = 0f;
+    const float WallCoyoteTime = 0.12f;
+    float wallCoyoteTimer = 0f;
+    int lastWallDir = 0;
 
     //health
     public static HealthSystem? health;
@@ -178,7 +182,7 @@ public class Autumn : GameObject
 
 
         //cut velocity for when the player releases the jump key
-        if(Raylib.IsKeyReleased(Engine.Config.Jump) && Velocity.Y < 0f)
+        if(Raylib.IsKeyReleased(Engine.Config.Jump) && Velocity.Y < 0f && wallJumpLockTimer <= 0f)
         {
             Velocity.Y /= JumpCutoff;
         }
@@ -217,6 +221,13 @@ public class Autumn : GameObject
         {
             onLadder = true;
         }
+
+        if (!IsGrounded && (IsTouchingWallLeft || IsTouchingWallRight))
+        {
+            wallCoyoteTimer = WallCoyoteTime;
+            lastWallDir = IsTouchingWallLeft ? -1 : 1;
+        }
+        else wallCoyoteTimer -= dt;
 
         //update the current state to change how the players values get update this frame
         DetermineState(directionX, onLadder);
@@ -296,7 +307,7 @@ public class Autumn : GameObject
 
             case PlayerState.wallSlide:
                 Velocity.X = 0;
-                Velocity.Y = Math.Min(Velocity.Y + Gravity * dt, WallSlideMaxSpeed);
+                Velocity.Y = MoveToward(Velocity.Y, WallSlideMaxSpeed, WallSlideDecel * dt);
                 CurrentJumps = Jumps;
                 break;
 
@@ -339,7 +350,7 @@ public class Autumn : GameObject
 
         bool pressingLeft = IsTouchingWallLeft && Direction < 0;
         bool pressingRight = IsTouchingWallRight && Direction > 0;
-        wallSliding = (pressingLeft || pressingRight) && Velocity.Y != 0;
+        wallSliding = (pressingLeft || pressingRight) && Velocity.Y > 0;
 
         state = wallSliding ? PlayerState.wallSlide : Velocity.Y < 0 ? PlayerState.jump : PlayerState.fall;
     }
@@ -352,7 +363,7 @@ public class Autumn : GameObject
 
     void AirMove(float direction, float dt)
     {
-        if (wallJumpLockTimer > 0f) return;
+        if (wallJumpLockTimer > 0f && direction == lastWallDir) return;
         if (direction != 0) Velocity.X = MoveToward(Velocity.X, direction * MaxAirSpeed, AirAcceleration * dt);
     }
 
@@ -367,15 +378,30 @@ public class Autumn : GameObject
     {
         if(jumpBufferTimer <= 0f) return;
 
-        if (wallSliding)
+        //if (wallSliding)
+        //{
+        //    int wallDir = IsTouchingWallLeft ? -1 : 1;
+        //    Velocity.X = -wallDir * WallJumpForce.X;
+        //    Velocity.Y = -WallJumpForce.Y;
+        //    wallJumpLockTimer = WallJumpLockDuration;
+        //    jumpBufferTimer = 0f;
+        //    Engine.Audio.PlayOneShot("jump");
+        //    return;
+        //}
+
+        if(wallCoyoteTimer > 0f && coyoteTimer <= 0f)
         {
-            int wallDir = IsTouchingWallLeft ? -1 : 1;
-            Velocity.X = -wallDir * WallJumpForce.X;
+            Velocity.X = -lastWallDir * WallJumpForce.X;
             Velocity.Y = -WallJumpForce.Y;
             wallJumpLockTimer = WallJumpLockDuration;
+            wallCoyoteTimer = 0f;
             jumpBufferTimer = 0f;
+            CurrentJumps = 0;
+            CurrentJumps = Jumps;
+            if (Graphic != null) Graphic.FlipX = lastWallDir > 0;
             Engine.Audio.PlayOneShot("jump");
             return;
+
         }
 
         if(coyoteTimer > 0f)

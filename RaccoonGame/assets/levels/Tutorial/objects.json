@@ -204,5 +204,55 @@
     "y": 16,
     "width": 336,
     "height": 80
+  },
+  {
+    "name": "npc",
+    "x": 552,
+    "y": 112,
+    "width": 16,
+    "height": 16,
+    "flipX": false,
+    "text": [
+      "uhh... hey.",
+      "...!\nOh, just one sec...",
+      "What is it? Is my mom here to pick me up?",
+      "Wha-\nHow old are you? \nHow long have you been here?",
+      "Uhh... I\u0027m like 24...\nMy mom takes care of me cuz I\u0027m a ManChild.",
+      "I complain about random games online that I found too hard for me.",
+      "Eww.",
+      "This game SUCKS.\nThe guy who made it is a genuine IDIOT.",
+      "I fucking hate Cubon man...",
+      "Then why play it?",
+      "Wh-\nWll...  I mean... Uh...\nSHUT UP     !!!!!"
+    ],
+    "speeds": [
+      0.036,
+      0.036,
+      0.036,
+      0.036,
+      0.036,
+      0.036,
+      0.036,
+      0.036,
+      0.036,
+      0.036,
+      0.036
+    ],
+    "portraits": [
+      3,
+      17,
+      16,
+      4,
+      16,
+      16,
+      0,
+      16,
+      16,
+      3,
+      16
+    ],
+    "openingAnimation": true,
+    "sprite": "",
+    "tbtype": 0
   }
 ]
