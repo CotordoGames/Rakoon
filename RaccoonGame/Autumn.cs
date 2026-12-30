@@ -17,7 +17,7 @@ public class Autumn : GameObject
 
     //air movement values-- no speed needed now
     public const float AirAcceleration = 5f;
-    public const float MaxAirSpeed = 3.5f;
+    public const float MaxAirSpeed = 3.0f;
 
     //general movement values
     public const float JumpForce = 5.0f;

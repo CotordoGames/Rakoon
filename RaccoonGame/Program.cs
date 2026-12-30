@@ -2,7 +2,7 @@
 using System.Numerics;
 using System.Diagnostics;
 
-public enum GameState { Intro, Title, Playing } //for stuff like the title screen
+public enum GameState { Intro, Title, Playing, LevelSelect, Paused } //for stuff like the title screen
 class Program
 {
     public static string StartingLevel = "Tutorial";
@@ -13,6 +13,9 @@ class Program
     public static Stopwatch sw = new();
 
     public static GameState state = GameState.Intro; //oooooooo new shiiiiiiiiiiiit
+    static GameState previousState;
+    static MenuDrawable pauseMenu = null!;
+    static LevelSelect levelSelect = null!;
     public static bool QuitRequested = false;
     static IntroSequence intro = null!;
     static TitleScreen title = null!;
@@ -84,6 +87,12 @@ class Program
                 "assets/logos/fmod.png"
             );
         title = new TitleScreen();
+        levelSelect = new LevelSelect();
+        pauseMenu = new MenuDrawable(new()
+        {
+            new MenuButton("Resume", () => SetPaused(false)),
+            new MenuButton("Quit to Title", QuitToTitle),
+        }, spacing: 14, xStep: 0, outline: true, outlineColor: new Color(25, 16, 36));
 
         if (args.Length > 0)
         {
@@ -107,8 +116,33 @@ class Program
         Engine.ShutDown();
     }
 
+    static void SetPaused(bool paused)
+    {
+        state = paused ? GameState.Paused : GameState.Playing;
+        pauseMenu.Selected = 0;
+        Engine.Audio.SetMasterVolume(Engine.Config.MasterVolume * (paused ? 0.2f : 1f));
+    }
+
+    static void QuitToTitle()
+    {
+        SetPaused(false);
+        state = GameState.Title;
+        title.Enter();
+        Raylib.SetWindowTitle("Autumn the Rakoon");
+    }
+
     static void UpdateGame(float dt)
     {
+        if(Raylib.IsKeyPressed(KeyboardKey.F8) && state != GameState.Intro
+            && state != GameState.LevelSelect && !LevelManager.Transitioning)
+        {
+            if (state == GameState.Paused) SetPaused(false); //retores volume ass well
+            previousState = state;
+            levelSelect.Refresh();
+            state = GameState.LevelSelect;
+            return;
+        }
+
         switch (state)
         {
             case GameState.Intro:
@@ -121,6 +155,12 @@ class Program
                 break;
 
             case GameState.Playing:
+                if(Raylib.IsKeyPressed(KeyboardKey.Escape) && !LevelManager.Transitioning)
+                {
+                    SetPaused(true);
+                    break;
+                }
+
                 //measure performance
                 gcBefore = GC.CollectionCount(0);
                 sw.Restart();
@@ -147,6 +187,16 @@ class Program
                     Death();
                 }
                 break;
+
+            case GameState.Paused:
+                if (Raylib.IsKeyPressed(KeyboardKey.Escape)) SetPaused(false);
+                else pauseMenu.Update(dt);
+                break;
+
+            case GameState.LevelSelect:
+                if (Raylib.IsKeyPressed(KeyboardKey.F8) || Raylib.IsKeyPressed(KeyboardKey.Escape)) state = previousState;
+                else levelSelect.Update(dt);
+                break;
         }
     }
 
@@ -155,6 +205,7 @@ class Program
     {
         if (state == GameState.Intro) { intro.Draw(); return; }
         if (state == GameState.Title) { title.Draw(); return; }
+        if(state == GameState.LevelSelect) { levelSelect.Draw(); return; }
 
         //set the visible rectangle
         Rectangle currentCameraView = camera.GetViewRect();
@@ -184,6 +235,13 @@ class Program
         if (LevelManager.Fade > 0f)
         {
             Raylib.DrawRectangle(0, 0, Engine.Screen.Width, Engine.Screen.Height, new Color((byte)0, (byte)0, (byte)0, (byte)(LevelManager.Fade * 255)));
+        }
+
+        if(state == GameState.Paused)
+        {
+            Raylib.DrawRectangle(0, 0, Engine.Screen.Width, Engine.Screen.Height, new Color(0, 0, 0, 128));
+            Raylib.DrawTextEx(Engine.Rakoon, "Paused", new Vector2((Engine.Screen.Width / 2) - (Raylib.MeasureTextEx(Engine.Rakoon, "Paused", 10f, 0f).X / 2), 8), 10f, 0f, Color.White);
+            pauseMenu.Draw(new Vector2(110, 80), Vector2.Zero, Color.White);
         }
     }
 

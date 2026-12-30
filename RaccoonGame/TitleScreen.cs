@@ -58,4 +58,6 @@ public class TitleScreen
 
         menu.Draw(new Vector2(16, 96), Vector2.Zero, Color.White);
     }
+
+    public void Enter() => Engine.Audio.PlayBGM("charred_maple_bark");
 }
