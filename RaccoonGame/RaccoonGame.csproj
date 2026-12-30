@@ -70,7 +70,7 @@
 
     <!-- Windows-only files -->
     <ItemGroup Condition="'$(RuntimeIdentifier)' == 'win-x64'">
-        <None Include="autumn.ico">
+        <None Include="assets/autumn.ico">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
 
@@ -87,7 +87,7 @@
 
     <!-- ApplicationIcon is meaningful for Windows builds -->
     <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'win-x64'">
-        <ApplicationIcon>autumn.ico</ApplicationIcon>
+        <ApplicationIcon>assets/autumn.ico</ApplicationIcon>
     </PropertyGroup>
 
     <!-- Helpful build message -->
