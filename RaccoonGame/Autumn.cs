@@ -37,7 +37,7 @@ public class Autumn : GameObject
     public float DashTimer = DashCoolDown;
 
     //wall jump
-    public const float WallSlideMaxSpeed = 0.5f;
+    public const float WallSlideMaxSpeed = 0.75f;
     const float WallSlideDecel = 32f;
     public Vector2 WallJumpForce = new Vector2(3.0f, 5.0f);
     public const float WallJumpLockDuration = 0.15f;
@@ -61,6 +61,8 @@ public class Autumn : GameObject
     const float WallCoyoteTime = 0.12f;
     float wallCoyoteTimer = 0f;
     int lastWallDir = 0;
+    const float BounceCoolDown = 0.01f;
+    float bounceCoolDownTimer = 0f;
 
     //health
     public static HealthSystem? health;
@@ -234,6 +236,12 @@ public class Autumn : GameObject
 
         foreach(Spring spring in CurrentlyColliding!.OfType<Spring>())
         {
+            if(bounceCoolDownTimer > 0)
+            {
+                bounceCoolDownTimer -= dt;
+                return;
+            }
+
             if (state == PlayerState.dash) { state = PlayerState.idle;  return; }
             Engine.Audio.PlayOneShot("spring");
             spring.anim!.Play("bounce");
@@ -245,6 +253,7 @@ public class Autumn : GameObject
             {
                 Velocity.Y = -spring.BounceHeight;
             }
+            bounceCoolDownTimer = BounceCoolDown;
         }
 
         //if(GroundObject is Spring spring && state != PlayerState.dash)
