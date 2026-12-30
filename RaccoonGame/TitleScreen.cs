@@ -10,6 +10,7 @@ public class TitleScreen
     Texture2D logo;
     Texture2D backGround;
     AnimatedSprite2D player;
+    AnimatedSprite2D fire;
 
     public TitleScreen() {
         menu = new MenuDrawable(new List<MenuButton>
@@ -25,8 +26,11 @@ public class TitleScreen
         logo = Raylib.LoadTexture("assets/logos/title.png");
         backGround = Raylib.LoadTexture("assets/logos/bg_title.png");
         player = new AnimatedSprite2D(Raylib.LoadTexture("assets/sprites/player/autumn.png"), 16, 16);
+        fire = new AnimatedSprite2D(Raylib.LoadTexture("assets/sprites/title/fire.png"), 8, 8);
         player.AddAnimation("run", [0], 0.25f, loop: true);
+        fire.AddAnimation("flame", [0, 1, 2], 0.125f, loop: true);
         player.Play("run", true);
+        fire.Play("flame", true);
 
     }
 
@@ -34,6 +38,7 @@ public class TitleScreen
     {
         menu.Update(dt);
         player.Update(dt);
+        fire.Update(dt);
     }
 
     public void Draw()
@@ -55,6 +60,8 @@ public class TitleScreen
         Raylib.DrawTextureV(logo, new Vector2(0, 0), Color.White);
 
         player.Draw(playerpos, new Vector2(16, 16), Color.White);
+
+        fire.Draw(new Vector2(204, 136), new Vector2(8, 8), Color.White);
 
         menu.Draw(new Vector2(16, 96), Vector2.Zero, Color.White);
     }

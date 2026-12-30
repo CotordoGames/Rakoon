@@ -21,7 +21,7 @@ public class Door : GameObject
         DrawOrder = -10;
 
         //load the texture
-        dore = AssetManager.Texture("assets/sprites/objects/dore.png");
+        dore = AssetManager.Texture("sprites/objects/dore.png");
 
         //it shouldnt be solid; set the size to 16x16
         IsSolid = false;
