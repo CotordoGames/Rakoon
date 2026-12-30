@@ -1,0 +1,17 @@
+{
+  "name": "Level_8",
+  "author": "Djalroid",
+  "version": 1,
+  "width": 128,
+  "height": 96,
+  "bgm": "rakoon",
+  "bgImages": [],
+  "bgSpeeds": [],
+  "bgOffsets": [],
+  "tileset": "cave_beta",
+  "spawnPoint": {
+    "x": 96,
+    "y": 144
+  },
+  "hasSpawnPoint": true
+}

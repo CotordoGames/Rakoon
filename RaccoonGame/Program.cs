@@ -5,7 +5,7 @@ using System.Diagnostics;
 public enum GameState { Intro, Title, Playing, LevelSelect, Paused } //for stuff like the title screen
 class Program
 {
-    public static string StartingLevel = "MoveGym";
+    public static string StartingLevel = "Tutorial";
 
     public static Autumn player = new Autumn();
     public static Level level => Engine.Level;
@@ -91,6 +91,7 @@ class Program
         pauseMenu = new MenuDrawable(new()
         {
             new MenuButton("Resume", () => SetPaused(false)),
+            new MenuButton("Respawn", () => {RoomLoader.Load(RoomLoader.CurrentRoom); SetPaused(false); }),
             new MenuButton("Quit to Title", QuitToTitle),
         }, spacing: 14, xStep: 0, outline: true, outlineColor: new Color(25, 16, 36));
 
