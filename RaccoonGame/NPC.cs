@@ -12,6 +12,7 @@ public class NPC : GameObject
     float[] speeds = System.Array.Empty<float>();
     int[] portraits = System.Array.Empty<int>();
     bool openingAnimation = true;
+    int textBoxType = 0;
 
     public override void Start()
     {
@@ -34,7 +35,7 @@ public class NPC : GameObject
             if(obj is Autumn && Raylib.IsKeyPressed(Engine.Config.Up))
             {
                 EngineDebug.Log("talk");
-                DialogueManager.TriggerDialogue(lines, speeds, portraits, openingAnimation);
+                DialogueManager.TriggerDialogue(lines, speeds, portraits, openingAnimation, tbtype: (DialogueBoxType)textBoxType);
                 break;
             }
         }
@@ -70,6 +71,11 @@ public class NPC : GameObject
         if(TryGetPropertyCI(json, "portraits", out var p))
         {
             portraits = p.Deserialize(AppJsonContext.Default.Int32Array) ?? Array.Empty<int>();
+        }
+
+        if(TryGetPropertyCI(json, "tbtype", out var tbtype))
+        {
+            textBoxType = tbtype.GetInt32();
         }
     }
 }

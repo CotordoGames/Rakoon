@@ -5,7 +5,7 @@ using System.Diagnostics;
 public enum GameState { Intro, Title, Playing } //for stuff like the title screen
 class Program
 {
-    public static string StartingLevel = "MoveGym";
+    public static string StartingLevel = "Tutorial";
 
     public static Autumn player = new Autumn();
     public static Level level => Engine.Level;

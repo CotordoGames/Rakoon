@@ -1,0 +1,26 @@
+{
+  "name": "Tutorial",
+  "author": "Djalroid",
+  "version": 1,
+  "width": 128,
+  "height": 28,
+  "bgm": "rakoon_exercise",
+  "bgImages": [
+    "bg_block.png"
+  ],
+  "bgSpeeds": [
+    0.125
+  ],
+  "bgOffsets": [
+    {
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "tileset": "tutorial",
+  "spawnPoint": {
+    "x": 64,
+    "y": 144
+  },
+  "hasSpawnPoint": true
+}

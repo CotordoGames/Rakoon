@@ -1,0 +1,208 @@
+[
+  {
+    "name": "camera_zone",
+    "x": 0,
+    "y": 0,
+    "width": 128,
+    "height": 224,
+    "offsetX": 64,
+    "offsetY": 0,
+    "borderX": false,
+    "borderY": false
+  },
+  {
+    "name": "camera_zone",
+    "x": 864,
+    "y": 0,
+    "width": 32,
+    "height": 224,
+    "offsetX": -32,
+    "offsetY": 0,
+    "borderX": false,
+    "borderY": false
+  },
+  {
+    "name": "door",
+    "x": 32,
+    "y": 144,
+    "width": 16,
+    "height": 16,
+    "room": "HUB",
+    "DoorId": "ToTutorial"
+  },
+  {
+    "name": "solid_rect",
+    "x": 0,
+    "y": 16,
+    "width": 16,
+    "height": 144
+  },
+  {
+    "name": "solid_rect",
+    "x": 0,
+    "y": 0,
+    "width": 1024,
+    "height": 16
+  },
+  {
+    "name": "npc",
+    "x": 176,
+    "y": 144,
+    "width": 16,
+    "height": 16,
+    "flipX": false,
+    "text": [
+      "TO TALK AND INTERACT, PRESS \u0027UP\u0027"
+    ],
+    "speeds": [
+      0
+    ],
+    "portraits": [
+      -1
+    ],
+    "openingAnimation": true,
+    "sprite": "",
+    "tbtype": 1
+  },
+  {
+    "name": "npc",
+    "x": 272,
+    "y": 144,
+    "width": 16,
+    "height": 16,
+    "flipX": false,
+    "text": [
+      "YOU ALREADY KNOW HOW TO RUN, BUT DID YOU KNOW THAT YOU CAN ALSO JUMP BY PRESSING AND HOLDING \u0027Z\u0027?"
+    ],
+    "speeds": [
+      0
+    ],
+    "portraits": [
+      -1
+    ],
+    "openingAnimation": true,
+    "sprite": "",
+    "tbtype": 1
+  },
+  {
+    "name": "solid_rect",
+    "x": 0,
+    "y": 160,
+    "width": 384,
+    "height": 64
+  },
+  {
+    "name": "npc",
+    "x": 480,
+    "y": 112,
+    "width": 16,
+    "height": 16,
+    "flipX": false,
+    "text": [
+      "YOU MAY DASH FORWARD WITH \u0027X\u0027",
+      "YOU CAN USE THIS TO ATTACK, FOR MOBILITY, OR FOR STYLE.",
+      "YOU CAN ALSO DOUBLE JUMP OVER HERE IF YOU\u0027RE A PUSSY I GUESS."
+    ],
+    "speeds": [
+      0,
+      0,
+      0
+    ],
+    "portraits": [
+      -1,
+      -1,
+      -1
+    ],
+    "openingAnimation": true,
+    "sprite": "",
+    "tbtype": 1
+  },
+  {
+    "name": "solid_rect",
+    "x": 448,
+    "y": 128,
+    "width": 128,
+    "height": 96
+  },
+  {
+    "name": "solid_rect",
+    "x": 912,
+    "y": 16,
+    "width": 32,
+    "height": 144
+  },
+  {
+    "name": "solid_rect",
+    "x": 768,
+    "y": 128,
+    "width": 96,
+    "height": 96
+  },
+  {
+    "name": "solid_rect",
+    "x": 864,
+    "y": 192,
+    "width": 160,
+    "height": 32
+  },
+  {
+    "name": "solid_rect",
+    "x": 1008,
+    "y": 16,
+    "width": 16,
+    "height": 176
+  },
+  {
+    "name": "semisolid_rect",
+    "x": 944,
+    "y": 48,
+    "width": 64,
+    "height": 8
+  },
+  {
+    "name": "door",
+    "x": 976,
+    "y": 32,
+    "width": 16,
+    "height": 16,
+    "room": "HUB",
+    "DoorId": "FromTutorial"
+  },
+  {
+    "name": "npc",
+    "x": 816,
+    "y": 112,
+    "width": 16,
+    "height": 16,
+    "flipX": false,
+    "text": [
+      "TO WALL JUMP, SIMPLY JUMP INTO A WALL, HOLD THAT DIRECTION, AND JUMP.",
+      "THE DOOR UP THERE LEADS TO THE HUB. YOU ARE NOW PREPARED FOR WHAT\u0027S TO COME."
+    ],
+    "speeds": [
+      0,
+      0
+    ],
+    "portraits": [
+      -1,
+      -1
+    ],
+    "openingAnimation": true,
+    "sprite": "",
+    "tbtype": 1
+  },
+  {
+    "name": "solid_rect",
+    "x": 448,
+    "y": 16,
+    "width": 320,
+    "height": 48
+  },
+  {
+    "name": "solid_rect",
+    "x": 16,
+    "y": 16,
+    "width": 336,
+    "height": 80
+  }
+]
