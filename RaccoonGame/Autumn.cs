@@ -42,7 +42,7 @@ public class Autumn : GameObject
     //wall jump
     public const float WallSlideMaxSpeed = 0.75f;
     const float WallSlideDecel = 32f;
-    public Vector2 WallJumpForce = new Vector2(3.0f, 5.0f);
+    public Vector2 WallJumpForce = new Vector2(3.5f, 5.0f);
     public const float WallJumpLockDuration = 0.15f;
     float wallJumpLockTimer = 0f;
     bool wallSliding = false;
@@ -435,6 +435,7 @@ public class Autumn : GameObject
             CurrentJumps = Jumps;
             if (Graphic != null) Graphic.FlipX = lastWallDir > 0;
             Engine.Audio.PlayOneShot("jump");
+            DashTimer = DashCoolDown * 1.5f;
             return;
 
         }

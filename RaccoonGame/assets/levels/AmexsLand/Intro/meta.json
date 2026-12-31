@@ -1,17 +1,17 @@
 {
-  "name": "Level_8",
+  "name": "AmexsLand/Intro",
   "author": "Djalroid",
   "version": 1,
-  "width": 128,
-  "height": 96,
-  "bgm": "rakoon",
+  "width": 320,
+  "height": 32,
+  "bgm": "",
   "bgImages": [],
   "bgSpeeds": [],
   "bgOffsets": [],
-  "tileset": "cave_beta",
+  "tileset": "blocks",
   "spawnPoint": {
-    "x": 96,
-    "y": 144
+    "x": 64,
+    "y": 208
   },
   "hasSpawnPoint": true
 }

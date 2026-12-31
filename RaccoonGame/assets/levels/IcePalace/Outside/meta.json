@@ -1,32 +1,26 @@
 {
-  "name": "Movement Gym",
+  "name": "IcePalace/Outside",
   "author": "Djalroid",
   "version": 1,
   "width": 320,
-  "height": 76,
-  "bgm": "charred_maple_bark",
+  "height": 32,
+  "bgm": "",
   "bgImages": [
-    "bg_block.png",
-    "bg_block_2.png"
+    "bg_winter.png"
   ],
   "bgSpeeds": [
-    0.25,
-    0.5
+    0.1
   ],
   "bgOffsets": [
     {
       "x": 0,
       "y": 0
-    },
-    {
-      "x": 0,
-      "y": 0
     }
   ],
-  "tileset": "blocks",
+  "tileset": "christmas",
   "spawnPoint": {
     "x": 64,
-    "y": 528
+    "y": 208
   },
   "hasSpawnPoint": true
 }

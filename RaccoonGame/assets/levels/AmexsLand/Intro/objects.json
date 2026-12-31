@@ -138,7 +138,16 @@
     "y": 208,
     "width": 16,
     "height": 16,
-    "room": "IcePalaceWelcome",
-    "DoorId": "0"
+    "room": "Welcome",
+    "DoorId": "Outside"
+  },
+  {
+    "name": "door",
+    "x": 1752,
+    "y": 208,
+    "width": 16,
+    "height": 16,
+    "room": "Tower",
+    "DoorId": "Exit"
   }
 ]

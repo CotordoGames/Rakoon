@@ -165,6 +165,17 @@
     "borderY": false
   },
   {
+    "name": "camera_zone",
+    "x": 1056,
+    "y": 128,
+    "width": 16,
+    "height": 64,
+    "offsetX": 0,
+    "offsetY": 0,
+    "borderX": false,
+    "borderY": false
+  },
+  {
     "name": "solid_rect",
     "x": 224,
     "y": 512,
@@ -924,7 +935,8 @@
       -1
     ],
     "openingAnimation": true,
-    "sprite": "cubon.png"
+    "sprite": "cubon.png",
+    "tbtype": 0
   },
   {
     "name": "solid_rect",

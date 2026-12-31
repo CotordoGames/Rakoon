@@ -17,7 +17,7 @@ public class TitleScreen
         {
             new MenuButton("New Game", () =>
             {
-                RoomLoader.Load($"assets/levels/{Program.StartingLevel}");
+                RoomLoader.Load($"assets/levels/{Program.StartingRoom}");
             }),
             new MenuButton("Quit", () => Program.QuitRequested = true),
         }, spacing: 14, xStep: 0, outline: true, outlineColor: new Color(25, 16, 35));

@@ -5,10 +5,10 @@ using System.Diagnostics;
 public enum GameState { Intro, Title, Playing, LevelSelect, Paused } //for stuff like the title screen
 class Program
 {
-    public static string StartingLevel = "Tutorial";
+    public static string StartingRoom = "Tutorial/Level";
 
     public static Autumn player = new Autumn();
-    public static Level level => Engine.Level;
+    public static Room level => Engine.Room;
     public static long gcBefore;
     public static Stopwatch sw = new();
 
@@ -50,6 +50,7 @@ class Program
         ObjectRegistry.Register("npc", () => new NPC());
         ObjectRegistry.Register("spring", () => new Spring());
         ObjectRegistry.Register("mouser", () => new Mouser());
+        ObjectRegistry.Register("LevelExit", () => new LevelExit());
 
         DevConsole.Register("stress", (string[] a) =>
         {
@@ -97,7 +98,7 @@ class Program
 
         if (args.Length > 0)
         {
-            StartingLevel = args[0];
+            StartingRoom = args[0];
         }
 
         DevConsole.Start();

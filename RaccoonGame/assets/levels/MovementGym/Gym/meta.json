@@ -1,10 +1,10 @@
 {
-  "name": "MoveGym",
+  "name": "MovementGym/Gym",
   "author": "Djalroid",
   "version": 1,
   "width": 320,
   "height": 76,
-  "bgm": "charred_maple_bark",
+  "bgm": "rakoon_exercise",
   "bgImages": [
     "bg_block.png",
     "bg_block_2.png"

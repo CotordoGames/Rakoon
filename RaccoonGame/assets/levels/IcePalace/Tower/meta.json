@@ -1,26 +1,26 @@
 {
-  "name": "chrimer",
+  "name": "IcePalace/Tower",
   "author": "Djalroid",
   "version": 1,
-  "width": 320,
-  "height": 32,
-  "bgm": "deathMarch",
+  "width": 80,
+  "height": 160,
+  "bgm": "",
   "bgImages": [
-    "bg_winter.png"
+    "ice_palace.png"
   ],
   "bgSpeeds": [
-    0.1
+    0.25
   ],
   "bgOffsets": [
     {
       "x": 0,
-      "y": -48
+      "y": 0
     }
   ],
-  "tileset": "christmas",
+  "tileset": "ice_palace",
   "spawnPoint": {
-    "x": 64,
-    "y": 208
+    "x": 32,
+    "y": 1232
   },
   "hasSpawnPoint": true
 }
