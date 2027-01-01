@@ -30,6 +30,8 @@ class Program
 
     static void Main(string[] args)
     {
+        Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+
 
         // ---------- ENGINE INITIALIZATION ---------- //
         Engine.Initialize(
@@ -51,6 +53,15 @@ class Program
         ObjectRegistry.Register("spring", () => new Spring());
         ObjectRegistry.Register("mouser", () => new Mouser());
         ObjectRegistry.Register("LevelExit", () => new LevelExit());
+
+        //preload frequently used SFX
+        Engine.Audio.PreloadSfx("jump");
+        Engine.Audio.PreloadSfx("dash");
+        Engine.Audio.PreloadSfx("hurt");
+        Engine.Audio.PreloadSfx("land");
+        Engine.Audio.PreloadSfx("landhard");
+        Engine.Audio.PreloadSfx("spring");
+        Engine.Audio.PreloadSfx("talk");
 
         DevConsole.Register("stress", (string[] a) =>
         {
@@ -163,6 +174,8 @@ class Program
                     break;
                 }
 
+                TitleCard.Update(dt);
+
                 //measure performance
                 gcBefore = GC.CollectionCount(0);
                 sw.Restart();
@@ -232,6 +245,9 @@ class Program
 
         //draw the text box
         DialogueManager.Draw();
+
+        //level title card
+        TitleCard.Draw();
 
         //draw the LM fade effect if we must
         if (LevelManager.Fade > 0f)
