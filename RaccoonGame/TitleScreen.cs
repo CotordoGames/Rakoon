@@ -15,8 +15,14 @@ public class TitleScreen
     public TitleScreen() {
         menu = new MenuDrawable(new List<MenuButton>
         {
+            new MenuButton("Load Game", () => 
+            {
+                if(Progress.HasSave) RoomLoader.Load($"assets/levels/{Program.StartingRoom}");
+                else Engine.Audio.PlayOneShot("cursor_fuckyou");
+            }),
             new MenuButton("New Game", () =>
             {
+                Progress.Reset();
                 RoomLoader.Load($"assets/levels/{Program.StartingRoom}");
             }),
             new MenuButton("Quit", () => Program.QuitRequested = true),

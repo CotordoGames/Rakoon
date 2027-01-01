@@ -62,6 +62,8 @@ class Program
         Engine.Audio.PreloadSfx("landhard");
         Engine.Audio.PreloadSfx("spring");
         Engine.Audio.PreloadSfx("talk");
+        Engine.Audio.PreloadSfx("cursor_move");
+        Engine.Audio.PreloadSfx("cursor_fuckyou");
 
         DevConsole.Register("stress", (string[] a) =>
         {
