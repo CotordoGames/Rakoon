@@ -135,7 +135,7 @@ class Program
     {
         state = paused ? GameState.Paused : GameState.Playing;
         pauseMenu.Selected = 0;
-        Engine.Audio.SetMasterVolume(Engine.Config.MasterVolume * (paused ? 0.2f : 1f));
+        Engine.Audio.SetMusicVolume(Engine.Config.MasterVolume * (paused ? 0.2f : 1f));
     }
 
     static void QuitToTitle()
