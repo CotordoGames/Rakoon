@@ -1,0 +1,26 @@
+{
+  "name": "Hub/Hub1",
+  "author": "Djalroid",
+  "version": 1,
+  "width": 130,
+  "height": 68,
+  "bgm": "",
+  "bgImages": [
+    "bg_thehub.png"
+  ],
+  "bgSpeeds": [
+    0.25
+  ],
+  "bgOffsets": [
+    {
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "tileset": "theHUB",
+  "spawnPoint": {
+    "x": 424,
+    "y": 432
+  },
+  "hasSpawnPoint": true
+}

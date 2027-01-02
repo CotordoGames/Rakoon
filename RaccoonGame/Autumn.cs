@@ -46,6 +46,7 @@ public class Autumn : GameObject
     public const float WallJumpLockDuration = 0.15f;
     float wallJumpLockTimer = 0f;
     bool wallSliding = false;
+    bool climbing = false;
 
     public const float ClimbSpeed = 2.0f;
 
@@ -213,19 +214,36 @@ public class Autumn : GameObject
         TryStartDash(directionX);
         UpdateDash(dt);
 
-        bool onLadder = false;
+        //"alright, I know this looks BAD, bu-" *death noises*
+        //LADDER LOGIC:
 
-        if (Raylib.IsKeyPressed(Engine.Config.Hurt))
-        {
-            health?.TakeDamage(4);
-        }
+        var ladders = CurrentlyColliding!.OfType<Ladder>().ToList();                //all ladders the player is currently colliding with
+        var lowest = ladders.MaxBy(l => l.BoundingBox.Y + l.BoundingBox.Height);    //the ladder on the list that goes the lowest(in world space)
+        bool up = Raylib.IsKeyDown(Engine.Config.Up);                               //whether we should move up
+        bool down = Raylib.IsKeyDown (Engine.Config.Down);                          //take a royal guess
+        float feet = BoundingBox.Y + BoundingBox.Height;                            //the position of the players feet(if i ever see phrase being used outside of this context I'm killing myself)
 
-        var LadderInstance = CurrentlyColliding!.OfType<Ladder>().FirstOrDefault();
+        bool ladderAbove = ladders.Any(l => l.BoundingBox.Y < feet - 1);            //is there ladder a bove the player?
+        bool ladderBelow =                                                          //once again, take a royal guess
+            lowest != null && 
+            lowest.BoundingBox.Y + lowest.BoundingBox.Height > feet + 1;
 
-        if (CurrentlyColliding!.OfType<Ladder>().Any() && Raylib.IsKeyDown(Engine.Config.Up))
-        {
-            onLadder = true;
-        }
+        bool blockedBelow =                                                         //whether the player can move downward
+            IsGrounded && 
+            !(GroundObject is SemiSolidRect && ladderBelow);
+
+        //whether to start climbing
+        if((up && ladderAbove && Velocity.Y >= -ClimbSpeed) || (down && lowest != null && !blockedBelow))
+            climbing = true;
+
+        //whether to jump off the ladder
+        if(lowest == null || isDashing || (down && !up && blockedBelow))
+            climbing = false;
+
+        //you can jump fully off of the ladder ;) you're welcome
+        if (climbing) coyoteTimer = CoyoteTime;
+
+        //see? that ladder logic wasnt so bad, now was it?
 
         if (!IsGrounded && (IsTouchingWallLeft || IsTouchingWallRight))
         {
@@ -235,7 +253,7 @@ public class Autumn : GameObject
         else wallCoyoteTimer -= dt;
 
         //update the current state to change how the players values get update this frame
-        DetermineState(directionX, onLadder);
+        DetermineState(directionX);
 
         foreach(Spring spring in CurrentlyColliding!.OfType<Spring>())
         {
@@ -281,6 +299,8 @@ public class Autumn : GameObject
             }
             else if (hurtCooldownTimer <= 0)
             {
+                climbing = false;
+                state = PlayerState.fall;
                 health?.TakeDamage(4);
                 Velocity = new Vector2(enem.direction * enem.knockback, -4);
                 hurtCooldownTimer = HurtCooldown;
@@ -332,9 +352,10 @@ public class Autumn : GameObject
                 break;
 
             case PlayerState.climb:
-                float vertical = (Raylib.IsKeyDown(Engine.Config.Down) ? 1 : 0) - (Raylib.IsKeyDown(Engine.Config.Up) ? 1 : 0);
-                Velocity.Y = vertical * ClimbSpeed;
                 Velocity.X = 0;
+                Velocity.Y = directionY * ClimbSpeed;
+                CurrentJumps = Jumps;
+                if (Graphic != null) Graphic.FlipY = false;
                 break;
         }
 
@@ -349,11 +370,12 @@ public class Autumn : GameObject
         UpdateSquashStretch(dt);
 
         WasGrounded = IsGrounded;
+        ClimbingOn = climbing ? lowest : null;
     }
 
-    void DetermineState(float Direction, bool onLadder)
+    void DetermineState(float Direction)
     {
-        if(onLadder && (Raylib.IsKeyDown(Engine.Config.Up) || Raylib.IsKeyDown(Engine.Config.Down)))
+        if (climbing)
         {
             state = PlayerState.climb;
             wallSliding = false;
@@ -442,6 +464,7 @@ public class Autumn : GameObject
 
         if(coyoteTimer > 0f)
         {
+            climbing = false;
             Velocity.Y = -JumpForce;
             coyoteTimer = 0f;
             jumpBufferTimer = 0f;
@@ -500,6 +523,7 @@ public class Autumn : GameObject
             _ => "idle"
         };
         anim.Play(clip);
+        anim.Paused = state == PlayerState.climb && Velocity.Y == 0f;
     }
 
     public void HandleDeath()

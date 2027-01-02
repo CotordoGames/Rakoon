@@ -5,8 +5,9 @@ using System.Text.Json;
 using System.Numerics;
 using Raylib_cs;
 
-public class Door : GameObject
+public class Door : GameObject, ISpawnAnchor
 {
+    public string AnchorId => DoorId;
 
     //texture to represent the door in-game
     Texture2D dore;

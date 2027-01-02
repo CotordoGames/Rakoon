@@ -1,0 +1,88 @@
+[
+  {
+    "name": "solid_rect",
+    "x": 0,
+    "y": 432,
+    "width": 160,
+    "height": 112
+  },
+  {
+    "name": "solid_rect",
+    "x": 992,
+    "y": 288,
+    "width": 48,
+    "height": 256
+  },
+  {
+    "name": "solid_rect",
+    "x": 864,
+    "y": 416,
+    "width": 128,
+    "height": 128
+  },
+  {
+    "name": "solid_rect",
+    "x": 736,
+    "y": 448,
+    "width": 128,
+    "height": 96
+  },
+  {
+    "name": "solid_rect",
+    "x": 160,
+    "y": 400,
+    "width": 224,
+    "height": 144
+  },
+  {
+    "name": "solid_rect",
+    "x": 384,
+    "y": 448,
+    "width": 104,
+    "height": 96
+  },
+  {
+    "name": "solid_rect",
+    "x": 488,
+    "y": 480,
+    "width": 248,
+    "height": 64
+  },
+  {
+    "name": "solid_rect",
+    "x": 488,
+    "y": 476,
+    "width": 8,
+    "height": 4
+  },
+  {
+    "name": "solid_rect",
+    "x": 0,
+    "y": 0,
+    "width": 8,
+    "height": 432
+  },
+  {
+    "name": "solid_rect",
+    "x": 8,
+    "y": 0,
+    "width": 1032,
+    "height": 8
+  },
+  {
+    "name": "solid_rect",
+    "x": 1032,
+    "y": 8,
+    "width": 8,
+    "height": 280
+  },
+  {
+    "name": "door",
+    "x": 424,
+    "y": 432,
+    "width": 16,
+    "height": 16,
+    "room": "Tutorial/Level",
+    "DoorId": "ToTutorial"
+  }
+]

@@ -27,7 +27,7 @@
     "y": 144,
     "width": 16,
     "height": 16,
-    "room": "HUB",
+    "room": "Hub/Hub1",
     "DoorId": "ToTutorial"
   },
   {
@@ -253,6 +253,6 @@
     "width": 16,
     "height": 16,
     "to": "Hub/Hub1",
-    "targetDoor": ""
+    "targetDoor": "ToTutorial"
   }
 ]
