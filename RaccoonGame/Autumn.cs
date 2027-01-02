@@ -169,11 +169,18 @@ public class Autumn : GameObject
         float directionX = Raylib.IsKeyDown(Engine.Config.Right) - Raylib.IsKeyDown(Engine.Config.Left);
         float directionY = Raylib.IsKeyDown(Engine.Config.Down) - Raylib.IsKeyDown(Engine.Config.Up);
 
+        #region timer updates
         //update the wall jump lock timer
         if (wallJumpLockTimer > 0f) wallJumpLockTimer -= dt;
         if (hurtCooldownTimer > 0f) hurtCooldownTimer = MathF.Max(0f, hurtCooldownTimer - dt);
 
-        if(hurtCooldownTimer > 0f)
+        //update coyote time and jump buffer
+        coyoteTimer = IsGrounded ? CoyoteTime : coyoteTimer - dt;
+        jumpBufferTimer = Raylib.IsKeyPressed(Engine.Config.Jump) ? JumpBufferTime : jumpBufferTimer - dt;
+        #endregion
+
+        #region hurt color update and check
+        if (hurtCooldownTimer > 0f)
         {
             TintColor = new Color(0xFF, 0xF0, 0xF0, 0xB0);
         }
@@ -181,10 +188,9 @@ public class Autumn : GameObject
         {
             TintColor = Color.White;
         }
+        #endregion
 
-            //update coyote time and jump buffer
-            coyoteTimer = IsGrounded ? CoyoteTime : coyoteTimer - dt;
-        jumpBufferTimer = Raylib.IsKeyPressed(Engine.Config.Jump) ? JumpBufferTime : jumpBufferTimer - dt;
+        
 
 
         //cut velocity for when the player releases the jump key
@@ -193,7 +199,8 @@ public class Autumn : GameObject
             Velocity.Y /= JumpCutoff;
         }
 
-        if(!WasGrounded && !IsGrounded)
+        #region landing sound math and checks
+        if (!WasGrounded && !IsGrounded)
         {
             LastAirVelocity = Velocity.Y;
         }
@@ -210,10 +217,13 @@ public class Autumn : GameObject
                 Engine.Audio.PlayOneShot("land");
             }
         }
+        #endregion
 
         TryStartDash(directionX);
         UpdateDash(dt);
 
+
+        #region ladder logic
         //"alright, I know this looks BAD, bu-" *death noises*
         //LADDER LOGIC:
 
@@ -241,21 +251,32 @@ public class Autumn : GameObject
             climbing = false;
 
         //you can jump fully off of the ladder ;) you're welcome
-        if (climbing) coyoteTimer = CoyoteTime;
+        if (climbing) 
+        { 
+            coyoteTimer = CoyoteTime; 
+
+            //center collider on the ladder
+            Position.X = lowest!.BoundingBox.X + lowest.BoundingBox.Width / 2 - ColliderOffset.X - ColliderSize.X / 2;
+        }
 
         //see? that ladder logic wasnt so bad, now was it?
 
+        #endregion
+
+        #region wall jump check
         if (!IsGrounded && (IsTouchingWallLeft || IsTouchingWallRight))
         {
             wallCoyoteTimer = WallCoyoteTime;
             lastWallDir = IsTouchingWallLeft ? -1 : 1;
         }
         else wallCoyoteTimer -= dt;
+        #endregion
 
         //update the current state to change how the players values get update this frame
         DetermineState(directionX);
 
-        foreach(Spring spring in CurrentlyColliding!.OfType<Spring>())
+        #region spring loop
+        foreach (Spring spring in CurrentlyColliding!.OfType<Spring>())
         {
             if(bounceCoolDownTimer > 0)
             {
@@ -276,22 +297,10 @@ public class Autumn : GameObject
             }
             bounceCoolDownTimer = BounceCoolDown;
         }
+        #endregion
 
-        //if(GroundObject is Spring spring && state != PlayerState.dash)
-        //{
-        //    Program.audio.PlayOneShot("spring");
-        //    spring.anim.Play("bounce");
-        //    if (Raylib.IsKeyDown(EngineInit.Config.Jump))
-        //    {
-        //        Velocity.Y = -spring.BounceHeight * 1.25f;
-        //    }
-        //    else
-        //    {
-        //        Velocity.Y = -spring.BounceHeight;
-        //    }
-        //}
-
-        foreach(Enemy enem in CurrentlyColliding!.OfType<Enemy>())
+        #region enemy loop
+        foreach (Enemy enem in CurrentlyColliding!.OfType<Enemy>())
         {
             if (state == PlayerState.dash)
             {
@@ -306,7 +315,9 @@ public class Autumn : GameObject
                 hurtCooldownTimer = HurtCooldown;
             }
         }
+        #endregion
 
+        #region state switch case
         switch (state)
         {
             case PlayerState.idle:
@@ -358,8 +369,9 @@ public class Autumn : GameObject
                 if (Graphic != null) Graphic.FlipY = false;
                 break;
         }
+        #endregion
 
-        if(IsGrounded && state is not (PlayerState.walk))
+        if (IsGrounded && state is not (PlayerState.walk))
         {
             CurrentJumps = Jumps;
         }
