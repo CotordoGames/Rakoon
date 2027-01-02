@@ -135,7 +135,7 @@ class Program
     {
         state = paused ? GameState.Paused : GameState.Playing;
         pauseMenu.Selected = 0;
-        Engine.Audio.SetMusicVolume(Engine.Config.MasterVolume * (paused ? 0.2f : 1f));
+        Engine.Ducked = paused ? true : false;
     }
 
     static void QuitToTitle()
@@ -257,7 +257,8 @@ class Program
             Raylib.DrawRectangle(0, 0, Engine.Screen.Width, Engine.Screen.Height, new Color((byte)0, (byte)0, (byte)0, (byte)(LevelManager.Fade * 255)));
         }
 
-        if(state == GameState.Paused)
+        #region pause menu drawing
+        if (state == GameState.Paused)
         {
             Raylib.DrawRectangle(0, 0, Engine.Screen.Width, Engine.Screen.Height, new Color(0, 0, 0, 128));
 
@@ -270,6 +271,7 @@ class Program
             Raylib.DrawTextEx(Engine.Rakoon, "Paused", new Vector2((Engine.Screen.Width / 2) - (Raylib.MeasureTextEx(Engine.Rakoon, "Paused", 10f, 0f).X / 2), 8), 10f, 0f, Color.White);
             pauseMenu.Draw(new Vector2(110, 80), Vector2.Zero, Color.White);
         }
+        #endregion
     }
 
     static void DrawOverlay()
@@ -293,6 +295,7 @@ class Program
             Raylib.EndScissorMode();
         }
 
+        #region overlay drawing
         if (DebugFlags.Enabled && DebugFlags.Overlay)
         {
             Raylib.DrawRectangle((int)dest.X,
@@ -329,8 +332,9 @@ class Program
                     Raylib.GetScreenHeight() / 45, 0, new Color(0, 255, 0, 255));
 
         }
+        #endregion
     }
-    
+
 
     public static void Death()
     {
